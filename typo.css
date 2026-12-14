@@ -1,0 +1,40 @@
+/* 글자 크기 확대 + 제목 볼드 (다른 스타일보다 나중에 로드) */
+body { font-size: 18px; }
+header h1 { font-size: 25px; font-weight: 800; }
+header p { font-size: 15px; }
+nav button { font-size: 16px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 800; color: var(--fg); }
+.muted { font-size: 15px; }
+.day { grid-template-columns: 72px 1fr; } /* 커진 날짜가 제목과 겹치지 않게 */
+.day .d b { font-size: 25px; font-weight: 800; }
+.day .d span { font-size: 13px; }
+.day .title { font-size: 18.5px; font-weight: 800; }
+.day li { font-size: 16.5px; }
+.day li .tm { font-weight: 700; color: var(--fg); margin-right: 6px; }
+.day .empty { font-size: 15.5px; }
+.pop a { font-size: 15px; }
+.flight .code { font-size: 23px; font-weight: 800; }
+.flight .time { font-size: 15px; }
+.ftop b { font-size: 16px; font-weight: 800; }
+ul.notes, ul.check li { font-size: 16.5px; }
+.card b { font-weight: 800; }
+.course .name { font-size: 20px; font-weight: 800; }
+.course .tag { font-size: 14px; }
+.course p, .course .pc { font-size: 16px; }
+.chip, .pbtn { font-size: 15px; font-weight: 600; }
+.place .nm, .nitem .nm { font-size: 17.5px; font-weight: 800; }
+.place .nt, .nitem .row { font-size: 15.5px; }
+.nitem .meta { font-size: 14.5px; }
+.nitem .src { font-size: 13px; }
+.tipbox { font-size: 15px; }
+.leaflet-popup-content { font-size: 16px; }
+.pop b { font-size: 18px; font-weight: 800; }
+.pop .nt { font-size: 15px; }
+#daybar button { font-size: 15px; font-weight: 600; }
+.leg { font-size: 13.5px; font-weight: 700; }
+.num { font-size: 15px; }
+@media (max-width: 720px) {
+  body { font-size: 17px; }
+  header h1 { font-size: 22px; }
+  .day .title { font-size: 17.5px; }
+}

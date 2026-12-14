@@ -62,6 +62,7 @@
 
   function selectDay(date) {
     current = date;
+    map.off("moveend", focusPlace.open); // 직전에 누른 장소의 팝업이 늦게 뜨지 않게 함
     map.closePopup();
     bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.d === date));
     document.querySelectorAll("#pane-plan .day").forEach(el => el.classList.toggle("sel", el.dataset.date === date));

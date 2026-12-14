@@ -208,12 +208,16 @@ const fitAll = ids => {
 const fitPad = () => isMobile()
   ? { paddingTopLeft: [30, 30], paddingBottomRight: [30, $("#panel").offsetHeight + 20], maxZoom: 13 }
   : { paddingTopLeft: [$("#panel").classList.contains("hidden") ? 40 : $("#panel").offsetWidth + 40, 40], paddingBottomRight: [70, 40], maxZoom: 13 };
+// flyTo가 끝난 뒤 마커 아이콘이 가끔 옛 위치에 남는 문제 보정
+map.on("moveend", () => map.eachLayer(l => { if (l instanceof L.Marker) l.update(); }));
 function focusPlace(id) {
   const p = placeById[id]; if (!p) return;
   const off = isMobile() ? [0, $("#panel").offsetHeight / 2] : [$("#panel").classList.contains("hidden") ? 0 : -$("#panel").offsetWidth / 2, 0];
   const target = map.project([p.lat, p.lng], 14).add(L.point(off[0], off[1]));
   map.flyTo(map.unproject(target, 14), 14, { duration: .8 });
-  setTimeout(() => markers[id].openPopup(), 850);
+  // 이동이 끝난 뒤 열어야 위치가 틀어지지 않음. 연달아 누르면 마지막 장소만 열림
+  map.off("moveend", focusPlace.open);
+  map.once("moveend", focusPlace.open = () => markers[id].openPopup());
 }
 function dimExcept(courseId) {
   T.places.forEach(p => {
@@ -361,5 +365,6 @@ fitAll();
 </script>
 <script src="nightlife.js"></script>
 <script src="dayview.js"></script>
+<link rel="stylesheet" href="typo.css">
 </body>
 </html>
