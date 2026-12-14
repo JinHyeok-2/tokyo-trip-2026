@@ -113,6 +113,8 @@
   .leaflet-control-attribution { font-size: 10px; }
   @media (prefers-color-scheme: dark) { .leaflet-control-attribution { background: rgba(0,0,0,.5) !important; color: #aaa; } .leaflet-control-attribution a { color: #ccc; } }
 
+  @media (prefers-color-scheme: dark) { .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); } }
+
   /* 공유 모달 */
   #share { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.45); display: none; place-items: center; padding: 20px; }
   #share.on { display: grid; }
@@ -178,13 +180,10 @@ $("#title").textContent = T.title;
 $("#subtitle").textContent = T.subtitle;
 document.title = T.title;
 
-// 지도 (라이트/다크 타일 자동 전환)
+// 지도 (OpenStreetMap 타일, API 키 없음. 다크 모드는 CSS 필터로 처리)
 const map = L.map("map", { zoomControl: false }).setView(T.center, T.zoom);
 L.control.zoom({ position: "bottomright" }).addTo(map);
-const dark = matchMedia("(prefers-color-scheme: dark)");
-const tileUrl = () => `https://{s}.basemaps.cartocdn.com/${dark.matches ? "dark_all" : "rastertiles/voyager"}/{z}/{x}/{y}{r}.png`;
-const tiles = L.tileLayer(tileUrl(), { maxZoom: 19, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>' }).addTo(map);
-dark.addEventListener("change", () => tiles.setUrl(tileUrl()));
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
 
 // 마커
 const placeById = {}, markers = {};
