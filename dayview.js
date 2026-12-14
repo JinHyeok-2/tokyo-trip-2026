@@ -14,7 +14,10 @@
     #daybar button.on{background:var(--fg);color:var(--bg);font-weight:600}
     #daybar button.has::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#e8590c;margin-left:5px;vertical-align:2px}
     .num{width:28px;height:28px;border-radius:50%;background:#1d2129;color:#fff;border:2px solid #fff;display:grid;place-items:center;font-weight:700;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-    .rt-arrow{width:0;height:0;border-left:9px solid #1d2129;border-top:6px solid transparent;border-bottom:6px solid transparent}
+    :root{--rt:#1d2129}
+    @media (prefers-color-scheme:dark){:root{--rt:#ffd43b}} /* 어두운 지도에서도 보이는 동선 색 */
+    path.rt-line{stroke:var(--rt)}
+    .rt-arrow{width:0;height:0;border-left:9px solid var(--rt);border-top:6px solid transparent;border-bottom:6px solid transparent}
     .leg{transform:translate(-50%,14px);white-space:nowrap;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:2px 7px;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.2);width:max-content}
     .day .d{cursor:pointer}
     .day.sel{background:var(--bg2);border-radius:10px}
@@ -42,9 +45,9 @@
     layer.clearLayers();
     const pts = ids.map(id => [placeById[id].lat, placeById[id].lng]);
     for (let i = 0; pts.length - 1 > i; i++) {
-      L.polyline([pts[i], pts[i + 1]], { color: "#1d2129", weight: 3, opacity: .8, dashArray: "6 6" }).addTo(layer);
+      L.polyline([pts[i], pts[i + 1]], { className: "rt-line", weight: 3, opacity: .85, dashArray: "6 6" }).addTo(layer);
       const a = map.latLngToLayerPoint(pts[i]), b = map.latLngToLayerPoint(pts[i + 1]);
-      if (legs[i]) L.marker(map.layerPointToLatLng(a.add(b).divideBy(2)), { interactive: false, icon: L.divIcon({ className: "", iconSize: null, html: `\x3cdiv class="leg">${esc(legs[i])}\x3c/div>` }) }).addTo(layer);
+      if (legs[i]) L.marker(map.layerPointToLatLng(a.add(b).divideBy(2)), { interactive: false, icon: L.divIcon({ className: "", iconSize: null, html: `\x3cdiv class="leg"${ids[i + 1] === ids[i - 1] ? ' style="margin-top:30px"' : ""}>${esc(legs[i])}\x3c/div>` }) }).addTo(layer);
       if (30 > a.distanceTo(b)) continue; // 너무 가까우면 화살표 생략
       const deg = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
       const mid = map.layerPointToLatLng(a.add(b).divideBy(2));
@@ -55,7 +58,7 @@
     ids.forEach((id, i) => (nums[id] = nums[id] || []).push(i + 1));
     Object.entries(nums).forEach(([id, n]) => {
       const p = placeById[id];
-      L.marker([p.lat, p.lng], { zIndexOffset: 1000, icon: L.divIcon({ className: "", iconSize: [28, 28], iconAnchor: [14, 46], html: `\x3cdiv class="num" style="${n.length > 1 ? "width:auto;padding:0 6px;border-radius:14px" : ""}">${n.join("·")}\x3c/div>` }) })
+      L.marker([p.lat, p.lng], { zIndexOffset: 1000, icon: L.divIcon({ className: "", iconSize: [28, 28], iconAnchor: [14, 46], html: `\x3cdiv class="num" style="${n.length > 1 ? "width:max-content;min-width:28px;padding:0 7px;border-radius:14px" : ""}">${n.join("·")}\x3c/div>` }) })
         .on("click", () => markers[id].openPopup()).addTo(layer);
     });
   }

@@ -189,7 +189,8 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, att
 // 마커
 const placeById = {}, markers = {};
 const gmapsUrl = p => /^https?:/.test(p.gmaps || "") ? p.gmaps : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.gmaps || p.name)}`;
-const dirUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+// 길찾기: 장소 이름 기준. gmaps가 링크인 곳(정확한 핀)만 좌표로 안내
+const dirUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${/^https?:/.test(p.gmaps || "") ? `${p.lat},${p.lng}` : encodeURIComponent(p.gmaps || p.name)}`;
 T.places.forEach(p => {
   placeById[p.id] = p;
   const c = T.categories[p.cat] || { color: "#666", icon: "•" };
@@ -210,11 +211,20 @@ const topPad = () => ($("#daybar")?.offsetHeight || 0) + 60; // 날짜 바 + 번
 const fitPad = () => isMobile()
   ? { paddingTopLeft: [30, topPad()], paddingBottomRight: [30, $("#panel").offsetHeight + 20], maxZoom: 13 }
   : { paddingTopLeft: [$("#panel").classList.contains("hidden") ? 40 : $("#panel").offsetWidth + 40, topPad()], paddingBottomRight: [70, 40], maxZoom: 13 };
+// 팝업이 날짜 바·오른쪽 버튼·패널에 가리지 않게 열릴 때마다 여백을 다시 계산
+Object.defineProperty(L.Popup.prototype.options, "autoPanPaddingTopLeft", { get: () => {
+  const barBottom = $("#daybar")?.getBoundingClientRect().bottom || 0;
+  return isMobile() ? [10, Math.max(barBottom, $(".fab").getBoundingClientRect().bottom) + 8]
+    : [($("#panel").classList.contains("hidden") ? 0 : $("#panel").offsetWidth + 12) + 12, barBottom + 10];
+} });
+Object.defineProperty(L.Popup.prototype.options, "autoPanPaddingBottomRight", { get: () => isMobile() ? [10, $("#panel").offsetHeight + 10] : [68, 20] });
 // flyTo가 끝난 뒤 마커 아이콘이 가끔 옛 위치에 남는 문제 보정
 map.on("moveend", () => map.eachLayer(l => { if (l instanceof L.Marker) l.update(); }));
 function focusPlace(id) {
   const p = placeById[id]; if (!p) return;
-  const off = isMobile() ? [0, $("#panel").offsetHeight / 2] : [$("#panel").classList.contains("hidden") ? 0 : -$("#panel").offsetWidth / 2, 0];
+  // 모바일: 핀을 시트 바로 위에 두어 팝업이 날짜 바 아래에 들어가게 함
+  const pinY = Math.min(innerHeight - $("#panel").offsetHeight - 30, innerHeight * .55);
+  const off = isMobile() ? [0, innerHeight / 2 - pinY] : [$("#panel").classList.contains("hidden") ? 0 : -$("#panel").offsetWidth / 2, 0];
   const target = map.project([p.lat, p.lng], 14).add(L.point(off[0], off[1]));
   map.flyTo(map.unproject(target, 14), 14, { duration: .8 });
   // 이동이 끝난 뒤 열어야 위치가 틀어지지 않음. 연달아 누르면 마지막 장소만 열림
@@ -275,12 +285,12 @@ function renderFlight(el) {
 }
 
 function renderCourse(el) {
-  el.innerHTML = `<p class="muted" style="margin-top:0">12/28 – 12/31 렌트카 3박4일 후보. 카드를 누르면 지도에 해당 코스만 강조됨.</p>
+  el.innerHTML = `<p class="muted" style="margin-top:0">12/28 – 12/31 렌터카 3박4일. 일정은 A 코스 기준이고 B·C는 비교용. 카드를 누르면 지도에 해당 코스만 강조됨.</p>
     <div class="chips"><button class="chip on" data-c="">전체</button>${T.courses.map(c => `<button class="chip" data-c="${c.id}">${c.id}. ${esc(c.name)}</button>`).join("")}</div>`
     + T.courses.map(c => {
       const ps = T.places.filter(p => p.course === c.id);
       return `<div class="card course" data-c="${c.id}" style="border-color:${c.color};color:inherit">
-        <div class="name" style="color:${c.color}">${c.id}. ${esc(c.name)}</div><div class="tag">${esc(c.tag)}</div>
+        <div class="name" style="--c:${c.color}">${c.id}. ${esc(c.name)}</div><div class="tag">${esc(c.tag)}</div>
         <p>${esc(c.summary)}</p>
         ${c.pros.map(x => `<div class="pc">👍 ${esc(x)}</div>`).join("")}${c.cons.map(x => `<div class="pc">⚠️ ${esc(x)}</div>`).join("")}
         <div class="pc">🍽 ${esc(c.dinner)}</div>
@@ -313,9 +323,10 @@ function renderFood(el) {
   bindPlaces(el);
 }
 function renderStay(el) {
-  el.innerHTML = T.stays.map(s => `<div class="card"><b>${esc(s.name)}</b><div class="muted">${esc(s.period)}</div><div style="font-size:15px;margin-top:4px">${esc(s.note)}</div></div>`).join("")
-    + `<h3>근교 게스트하우스 후보</h3>${placeList(T.places.filter(p => p.cat === "stay" && p.course))}`;
+  el.innerHTML = T.stays.map(s => `<div class="card"${s.place ? ` data-stay="${s.place}" style="cursor:pointer"` : ""}><b>${esc(s.name)}</b><div class="muted">${esc(s.period)}</div><div style="font-size:15px;margin-top:4px">${esc(s.note)}</div></div>`).join("")
+    + `<h3>다른 코스(B·C) 숙소 참고</h3>${placeList(T.places.filter(p => p.cat === "stay" && p.course && !T.stays.some(s => s.place === p.id)))}`;
   bindPlaces(el);
+  el.querySelectorAll("[data-stay]").forEach(b => b.onclick = () => focusPlace(b.dataset.stay));
 }
 function renderCheck(el) {
   const saved = JSON.parse(localStorage.getItem("tokyo-check") || "{}");

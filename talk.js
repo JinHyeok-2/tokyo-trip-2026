@@ -139,7 +139,8 @@ const TALK = {
     .card{background:var(--bg2);border-radius:14px;padding:12px 14px 10px;margin-bottom:10px}
     .card .t{flex:1;min-width:0}
     .ja{font-size:21px;font-weight:800;line-height:1.35}
-    .pr{font-size:16px;color:#1c7ed6;font-weight:600;margin-top:2px}
+    :root{--pr:#1864ab} @media (prefers-color-scheme:dark){:root{--pr:#74c0fc}}
+    .pr{font-size:16px;color:var(--pr);font-weight:600;margin-top:2px}
     .mn{font-size:16px;color:var(--fg2);margin-top:2px}
     .btns{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
     .btns button{width:44px;height:38px;border:0;border-radius:10px;background:var(--bg);font-size:18px}
@@ -150,6 +151,8 @@ const TALK = {
     #big .ja{font-size:clamp(34px,9vw,72px);line-height:1.3}
     #big .pr{font-size:22px;color:#74c0fc;margin-top:16px}
     #big .mn{font-size:20px;color:#adb5bd}
+    .from{display:inline-block;font-size:13px;font-weight:700;color:var(--fg2);border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin-bottom:4px}
+    #bigSay{margin-top:28px;border:0;border-radius:14px;padding:12px 26px;background:#fff;color:#000;font-size:20px;font-weight:700}
     #big .hint{position:absolute;bottom:20px;font-size:14px;color:#868e96}`;
   document.head.appendChild(css);
 
@@ -161,12 +164,18 @@ const TALK = {
       \x3cdiv class="chips" id="chips">\x3c/div>
     \x3c/div>\x3c/div>
     \x3cmain>\x3cdiv class="wrap" id="list">\x3c/div>\x3c/main>
-    \x3cdiv id="big">\x3cdiv class="ja">\x3c/div>\x3cdiv class="pr">\x3c/div>\x3cdiv class="mn">\x3c/div>\x3cdiv class="hint">화면을 누르면 닫힘 · 🔊 다시 듣기는 아래 카드에서\x3c/div>\x3c/div>`;
-  document.querySelectorAll(".modes button").forEach(b => { b.textContent = TALK[b.dataset.m].label; b.onclick = () => { mode = b.dataset.m; history.replaceState(null, "", "#" + mode); render(); scrollTo(0, 0); }; });
+    \x3cdiv id="big">\x3cdiv class="ja">\x3c/div>\x3cdiv class="pr">\x3c/div>\x3cdiv class="mn">\x3c/div>\x3cbutton id="bigSay">🔊 다시 듣기\x3c/button>\x3cdiv class="hint">화면을 누르거나 Esc를 누르면 닫힘\x3c/div>\x3c/div>`;
+  document.querySelectorAll(".modes button").forEach(b => { b.textContent = TALK[b.dataset.m].label; b.onclick = () => { // 모드를 고르면 검색·즐겨찾기 필터를 풀고 그 모드 전체를 보여줌
+    mode = b.dataset.m; query = ""; onlyFav = false;
+    document.getElementById("q").value = ""; document.getElementById("favBtn").classList.remove("on");
+    history.replaceState(null, "", "#" + mode); render(); scrollTo(0, 0); }; });
   document.getElementById("q").oninput = e => { query = e.target.value.trim().toLowerCase(); render(); };
   document.getElementById("favBtn").onclick = e => { onlyFav = !onlyFav; e.target.classList.toggle("on", onlyFav); render(); };
   const big = document.getElementById("big");
-  big.onclick = () => big.classList.remove("on");
+  const closeBig = () => { big.classList.remove("on"); if ("speechSynthesis" in window) speechSynthesis.cancel(); };
+  big.onclick = closeBig;
+  document.getElementById("bigSay").onclick = e => { e.stopPropagation(); speak(big.children[0].textContent); };
+  addEventListener("keydown", e => { if (e.key === "Escape" && big.classList.contains("on")) closeBig(); });
 
   // 일본어 음성 (기기 내장 음성 사용)
   function speak(text) {
@@ -180,21 +189,22 @@ const TALK = {
   }
 
   function render() {
-    document.querySelectorAll(".modes button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
+    const all = !!query || onlyFav; // 검색·즐겨찾기는 두 모드 전체에서 찾음
+    document.querySelectorAll(".modes button").forEach(b => b.classList.toggle("on", !all && b.dataset.m === mode));
     const M = TALK[mode];
     const match = p => (!query || p.join(" ").toLowerCase().includes(query)) && (!onlyFav || favs.includes(p[0]));
-    const secs = M.sections.map(([name, ps]) => [name, ps.filter(match)]).filter(([, ps]) => ps.length);
+    const secs = (all ? Object.keys(TALK) : [mode]).flatMap(m => TALK[m].sections.map(([name, ps]) => [name, ps.filter(match), TALK[m].label])).filter(([, ps]) => ps.length);
     document.getElementById("chips").innerHTML = secs.map(([n], i) => `\x3cbutton data-i="${i}">${esc(n)}\x3c/button>`).join("");
     document.querySelectorAll("#chips button").forEach(b => b.onclick = () => { // 고정 헤더에 제목이 가리지 않게 헤더 높이만큼 덜 내림
       const h = document.getElementById("s" + b.dataset.i);
       scrollTo({ top: h.getBoundingClientRect().top + scrollY - document.querySelector(".top").offsetHeight - 12, behavior: "smooth" });
     });
     const list = document.getElementById("list");
-    list.innerHTML = (M.tip ? `\x3cdiv class="tip">💡 ${esc(M.tip)}\x3c/div>` : "") + (secs.length ? secs.map(([name, ps], i) =>
-      `\x3ch2 id="s${i}">${esc(name)}\x3c/h2>` + ps.map(p => `\x3cdiv class="card">\x3cdiv class="t">\x3cdiv class="ja">${esc(p[0])}\x3c/div>\x3cdiv class="pr">${esc(p[1])}\x3c/div>\x3cdiv class="mn">${esc(p[2])}\x3c/div>\x3c/div>
+    list.innerHTML = (M.tip && !all ? `\x3cdiv class="tip">💡 ${esc(M.tip)}\x3c/div>` : "") + (secs.length ? secs.map(([name, ps, label], i) =>
+      `\x3ch2 id="s${i}">${esc(name)}\x3c/h2>` + ps.map(p => `\x3cdiv class="card">\x3cdiv class="t">${all ? `\x3cdiv class="from">${esc(label)}\x3c/div>` : ""}\x3cdiv class="ja">${esc(p[0])}\x3c/div>\x3cdiv class="pr">${esc(p[1])}\x3c/div>\x3cdiv class="mn">${esc(p[2])}\x3c/div>\x3c/div>
         \x3cdiv class="btns">\x3cbutton class="say" data-ja="${esc(p[0])}" title="듣기">🔊\x3c/button>\x3cbutton class="show" data-ja="${esc(p[0])}" title="크게 보여주기">⛶\x3c/button>\x3cbutton class="fav ${favs.includes(p[0]) ? "on" : ""}" data-ja="${esc(p[0])}" title="즐겨찾기">★\x3c/button>\x3c/div>\x3c/div>`).join("")).join("")
-      : `\x3cdiv class="empty">${onlyFav ? "즐겨찾기한 문장이 없음. ★를 눌러 모아두면 됨" : "검색 결과 없음"}\x3c/div>`);
-    const find = ja => M.sections.flatMap(s => s[1]).find(p => p[0] === ja);
+      : `\x3cdiv class="empty">${onlyFav && !query ? "즐겨찾기한 문장이 없음. ★를 눌러 모아두면 됨" : "검색 결과 없음"}\x3c/div>`);
+    const find = ja => secs.flatMap(s => s[1]).find(p => p[0] === ja);
     list.querySelectorAll(".say").forEach(b => b.onclick = () => speak(b.dataset.ja));
     list.querySelectorAll(".show").forEach(b => b.onclick = () => { const p = find(b.dataset.ja); big.children[0].textContent = p[0]; big.children[1].textContent = p[1]; big.children[2].textContent = p[2]; big.classList.add("on"); speak(p[0]); });
     list.querySelectorAll(".fav").forEach(b => b.onclick = () => {

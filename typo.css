@@ -35,10 +35,26 @@ ul.notes, ul.check li { font-size: 16.5px; }
 #daybar button.on { font-weight: 800; }
 #daybar button.has::after { width: 8px; height: 8px; margin-left: 7px; }
 #daytoast { top: 136px; font-size: 16px; }
-@media (min-width: 1025px) { #daybar { flex-wrap: wrap; } #daytoast { top: auto; bottom: 48px; } } /* PC: 줄을 바꿔 모든 날짜 표시 */
-@media (min-width: 1400px) { /* 넓은 화면: 8칸씩 두 줄 */
+@media (min-width: 1025px) { #daytoast { top: auto; bottom: 48px; } }
+@media (min-width: 1200px) { /* PC: 8칸씩 두 줄로 모든 날짜 표시 (그 아래 폭은 한 줄 가로 스크롤) */
   #daybar { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px 6px; }
   #daybar button { padding: 11px 0; }
+}
+@media (min-width: 1200px) and (max-width: 1399px) { /* 노트북: 두 줄에 맞게 글자 축소 */
+  #daybar { gap: 7px 5px; }
+  #daybar button { font-size: 15px; padding: 10px 0; }
+  #daybar button.has::after { width: 6px; height: 6px; margin-left: 4px; }
+}
+@media (min-width: 1025px) and (max-width: 1399px) { /* 탭 메뉴가 잘리지 않게 간격 축소 */
+  nav { gap: 0; padding: 0 8px 10px; }
+  nav button { font-size: 15px; padding: 7px 8px; }
+}
+/* 파란 날짜·코스 이름: 밝은/어두운 배경 모두 읽히게 색 조정 */
+.day.trip-out .d b { color: #1864ab; }
+.course .name { color: color-mix(in srgb, var(--c) 75%, #000); }
+@media (prefers-color-scheme: dark) {
+  .day.trip-out .d b { color: #74c0fc; }
+  .course .name { color: color-mix(in srgb, var(--c) 60%, #fff); }
 }
 .leg { font-size: 13.5px; font-weight: 700; }
 .num { font-size: 15px; }
