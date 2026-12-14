@@ -205,9 +205,10 @@ const fitAll = ids => {
   if (pts.length) map.fitBounds(pts, fitPad());
 };
 // 패널에 가려지지 않게 여백을 줌
+const topPad = () => ($("#daybar")?.offsetHeight || 0) + 60; // 날짜 바 + 번호 핀 높이
 const fitPad = () => isMobile()
-  ? { paddingTopLeft: [30, 30], paddingBottomRight: [30, $("#panel").offsetHeight + 20], maxZoom: 13 }
-  : { paddingTopLeft: [$("#panel").classList.contains("hidden") ? 40 : $("#panel").offsetWidth + 40, 40], paddingBottomRight: [70, 40], maxZoom: 13 };
+  ? { paddingTopLeft: [30, topPad()], paddingBottomRight: [30, $("#panel").offsetHeight + 20], maxZoom: 13 }
+  : { paddingTopLeft: [$("#panel").classList.contains("hidden") ? 40 : $("#panel").offsetWidth + 40, topPad()], paddingBottomRight: [70, 40], maxZoom: 13 };
 // flyTo가 끝난 뒤 마커 아이콘이 가끔 옛 위치에 남는 문제 보정
 map.on("moveend", () => map.eachLayer(l => { if (l instanceof L.Marker) l.update(); }));
 function focusPlace(id) {
