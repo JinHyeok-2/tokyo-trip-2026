@@ -161,5 +161,5 @@ window.NIGHT = {
     el.querySelectorAll(".nitem").forEach(c => c.onclick = e => { if (!e.target.closest("a")) focusPlace(c.dataset.p); });
   };
   render("");
-  if (location.hash === "#night") showTab("night");
+  if (typeof initHash !== "undefined" && initHash === "#night") showTab("night");
 })();

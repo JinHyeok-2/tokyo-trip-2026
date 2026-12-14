@@ -12,7 +12,7 @@
   :root {
     --bg: #ffffff; --bg2: #f4f5f7; --fg: #1d2129; --fg2: #5f6672; --line: #e3e5e9;
     --accent: #e03131; --shadow: 0 6px 24px rgba(0,0,0,.16); --radius: 16px;
-    --panel-w: 400px;
+    --panel-w: clamp(380px, 33.33vw, 680px);
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #1b1e24; --bg2: #252932; --fg: #eceef2; --fg2: #a3a9b4; --line: #333844; --shadow: 0 6px 24px rgba(0,0,0,.5); }
@@ -124,7 +124,7 @@
   #share button { border: 0; border-radius: 10px; padding: 9px 16px; background: var(--bg2); margin: 0 4px; }
 
   /* 태블릿 */
-  @media (max-width: 1024px) { :root { --panel-w: 360px; } }
+  @media (max-width: 1024px) { :root { --panel-w: max(360px, 40vw); } }
 
   /* 모바일: 아래쪽 시트 */
   @media (max-width: 720px) {
@@ -355,6 +355,7 @@ $("#share").onclick = e => { if (e.target.id === "share") $("#share").classList.
 $("#copyBtn").onclick = () => navigator.clipboard?.writeText(location.href.split("#")[0]).then(() => $("#copyBtn").textContent = "복사됨 ✓");
 
 // 시작: URL 해시의 탭 또는 일정
+const initHash = location.hash;
 showTab(tabs.some(t => "#" + t.id === location.hash) ? location.hash.slice(1) : "plan");
 fitAll();
 </script>
