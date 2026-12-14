@@ -147,6 +147,7 @@
   <div class="handle" id="handle"></div>
   <header id="sheetHead">
     <div class="t"><h1 id="title"></h1><p id="subtitle"></p></div>
+    <a class="icon-btn" href="talk.html" title="일본어 회화" style="display:grid;place-items:center;text-decoration:none">🗣</a>
     <button class="icon-btn" id="shareBtn" title="QR로 공유">📱</button>
     <button class="icon-btn" id="hidePanel" title="패널 접기">⟨</button>
   </header>
@@ -340,7 +341,7 @@ $("#showPanel").onclick = () => { $("#panel").classList.remove("hidden"); };
     if (!moved) { const i = s.findIndex(x => x > h + 10); setH(i === -1 ? s[0] : s[i]); return; }
     setH(s.reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a)); };
   $("#handle").addEventListener("pointerdown", down);
-  $("#sheetHead").addEventListener("pointerdown", e => { if (!e.target.closest("button")) down(e); });
+  $("#sheetHead").addEventListener("pointerdown", e => { if (!e.target.closest("button, a")) down(e); });
 })();
 
 // 지도 버튼
