@@ -12,14 +12,15 @@ window.TRIP = {
     sight:   { label: "사진·명소", color: "#e8590c", icon: "📷" },
     ski:     { label: "스키", color: "#1c7ed6", icon: "⛷" },
     food:    { label: "식당", color: "#d6336c", icon: "🍜" },
-    onsen:   { label: "온천", color: "#0ca678", icon: "♨" }
+    onsen:   { label: "온천", color: "#0ca678", icon: "♨" },
+    car:     { label: "렌터카", color: "#495057", icon: "🚗" }
   },
 
   // 근교 코스 (12/28~31 렌트카)
   courses: [
     {
       id: "A", name: "후지산·가와구치코", color: "#e8590c", tag: "사진 중심 + 가벼운 스키",
-      summary: "도쿄에서 차로 약 2시간. 겨울 공기가 맑아 후지산 뷰가 가장 잘 나오는 시기임.",
+      summary: "도쿄에서 차로 약 2시간. 겨울 공기가 맑아 후지산 뷰가 가장 잘 나오는 시기임. 렌터카 톨비 합계 약 ¥3,800 (경차 ETC, 일부 추정).",
       pros: ["눈길 운전 부담이 셋 중 가장 적은 편(추정)", "사진 명소가 촘촘히 모여 있음"],
       cons: ["스키장은 인공설·초중급 위주"],
       dinner: "호토(야마나시 향토 우동), 요시다 우동"
@@ -44,6 +45,8 @@ window.TRIP = {
   places: [
     { id: "hnd", name: "하네다공항 T3", cat: "airport", lat: 35.5443, lng: 139.7680, note: "도착 01:00, 귀국 05:00 출발. 심야 이동 수단 확인 필요.", gmaps: "Haneda Airport Terminal 3" },
     { id: "base", name: "동환이 집", cat: "stay", lat: 35.6293806, lng: 139.6924843, note: "도쿄 베이스캠프. 가쿠게이다이가쿠역(도큐 도요코선) 근처", gmaps: "https://maps.app.goo.gl/EbranLFpe2FsMvueA" },
+    { id: "rentacar", name: "닛폰렌터카 가쿠게이다이점", cat: "car", lat: 35.6262, lng: 139.6878, approx: true, note: "07~22시, 경차 데이즈 후보. 고혼기 3-25-18, 역 도보 5분", gmaps: "ニッポンレンタカー 学芸大学駅前営業所" },
+    { id: "azito", course: "A", name: "GuestHouse Azito (하코네유모토)", cat: "stay", lat: 35.2330, lng: 139.1045, approx: true, note: "12/30 1박. 차는 역 주변 유료주차", gmaps: "GuestHouse Azito Hakone" },
 
     { id: "chureito", course: "A", name: "츄레이토 오층탑", cat: "sight", lat: 35.5011, lng: 138.8019, approx: true, note: "계단 약 400개. 해 뜰 무렵이 사진 명당.", gmaps: "Chureito Pagoda" },
     { id: "oishi", course: "A", name: "오이시 공원", cat: "sight", lat: 35.5183, lng: 138.7517, approx: true, note: "가와구치코 호수 건너 후지산 정면 뷰.", gmaps: "Oishi Park Fujikawaguchiko" },
@@ -51,7 +54,7 @@ window.TRIP = {
     { id: "yamanaka", course: "A", name: "야마나카코", cat: "sight", lat: 35.4170, lng: 138.8750, approx: true, note: "호수 너머 후지산, 겨울 백조.", gmaps: "Lake Yamanaka" },
     { id: "fujiten", course: "A", name: "후지텐 스키장", cat: "ski", lat: 35.4430, lng: 138.6550, approx: true, note: "인공설, 초중급. 1일권 약 ¥5,800~7,300 (예약 전 재확인).", gmaps: "Fujiten Snow Resort" },
     { id: "hoto", course: "A", name: "호토 후도 (호토 우동)", cat: "food", lat: 35.5060, lng: 138.7720, approx: true, note: "야마나시 향토 요리 호토. 지점 여러 곳.", gmaps: "Hoto Fudou Kawaguchiko" },
-    { id: "kshouse", course: "A", name: "K's House Mt.Fuji", cat: "stay", lat: 35.4990, lng: 138.7690, approx: true, note: "외국인 배낭여행자 많은 체인 호스텔.", gmaps: "K's House Mt.Fuji" },
+    { id: "kshouse", course: "A", name: "K's House Mt.Fuji", cat: "stay", lat: 35.4990, lng: 138.7690, approx: true, note: "외국인 배낭여행자 많은 체인 호스텔. 12/28~30 2박 후보, 무료 주차(자리 한정).", gmaps: "K's House Mt.Fuji" },
 
     { id: "naeba", course: "B", name: "나에바 스키장", cat: "ski", lat: 36.7944, lng: 138.7811, approx: true, note: "1일권 약 ¥9,800 (예약 전 재확인).", gmaps: "Naeba Ski Resort" },
     { id: "kagura", course: "B", name: "가구라 스키장", cat: "ski", lat: 36.8290, lng: 138.7650, approx: true, note: "파우더 좋기로 유명.", gmaps: "Kagura Ski Resort" },
@@ -71,20 +74,32 @@ window.TRIP = {
     { date: "2026-12-23", title: "출국", items: [
       { time: "19:20", text: "김해공항 도착" },
       { time: "22:20", text: "TW273 김해 → 하네다" } ] },
-    { date: "2026-12-24", title: "도쿄 도착", items: [
-      { time: "01:00", text: "하네다 도착, 동환이 집으로 이동 (심야 수단 미정)", place: "base" } ] },
+    // route: 지도에 이을 순서, legs: 구간별 라벨
+    { date: "2026-12-24", title: "도쿄 도착", route: ["hnd", "base"], legs: ["심야 이동 (수단 미정)"], items: [
+      { time: "01:00", text: "하네다 도착 → 동환이 집 (심야 수단 미정)", place: "base" } ] },
     { date: "2026-12-25", title: "도쿄", items: [] },
     { date: "2026-12-26", title: "도쿄", items: [] },
     { date: "2026-12-27", title: "도쿄 · 렌트 준비", items: [
       { text: "렌트카 픽업 준비 (국제운전면허증·스터드리스 타이어 확인)" } ] },
-    { date: "2026-12-28", title: "근교 1일차", items: [ { text: "코스 미정 (A·B·C 중 선택)" }, { text: "아침 일찍 도쿄 출발 (귀성 피크)" } ] },
-    { date: "2026-12-29", title: "근교 2일차", items: [] },
-    { date: "2026-12-30", title: "근교 3일차", items: [] },
-    { date: "2026-12-31", title: "근교 4일차 · 도쿄 복귀", items: [ { text: "개인 식당 휴무 많음: 저녁은 체인점·편의점 위주" } ] },
+    { date: "2026-12-28", title: "가와구치코 · 렌터카 출발", route: ["base", "rentacar", "oishi", "kshouse"], legs: ["도보 약 5분", "주오도 약 2시간 · 톨 약 ¥2,100", "약 10분"], items: [
+      { text: "닛폰렌터카 픽업 후 아침 일찍 출발 (귀성 피크)", place: "rentacar" },
+      { text: "오이시 공원 일몰 (16:30 전후, 추정)", place: "oishi" },
+      { text: "K's House Mt.Fuji 체크인 (후보)", place: "kshouse" } ] },
+    { date: "2026-12-29", title: "후지텐 스노보드", route: ["kshouse", "fujiten", "kshouse"], legs: ["국도 25~30분 · 톨 0엔", "25~30분 · 톨 0엔"], items: [
+      { text: "후지텐 종일 보드 (둘 다 초보, 장비 현장 렌탈)", place: "fujiten" },
+      { text: "저녁: 호토 (선택)", place: "hoto" } ] },
+    { date: "2026-12-30", title: "후지 사진 명소 → 하코네", route: ["kshouse", "chureito", "oshino", "azito"], legs: ["약 15분 (추정)", "약 25분 (추정)", "138번 국도 약 1.5시간 · 톨 0엔"], items: [
+      { text: "아침 츄레이토 오층탑", place: "chureito" },
+      { text: "오시노핫카이", place: "oshino" },
+      { text: "하코네유모토 GuestHouse Azito 체크인", place: "azito" } ] },
+    { date: "2026-12-31", title: "하코네 → 도쿄 복귀", route: ["azito", "rentacar", "base"], legs: ["오다와라아쓰기·도메이 1.5~2시간 · 톨 약 ¥1,700 (추정)", "도보 약 5분"], items: [
+      { text: "하코네 오전 관광 + 점심" },
+      { time: "15~16시", text: "렌터카 반납", place: "rentacar" },
+      { text: "개인 식당 휴무 많음: 저녁은 체인점·편의점 위주" } ] },
     { date: "2027-01-01", title: "새해 · 도쿄", items: [] },
     { date: "2027-01-02", title: "도쿄", items: [] },
     { date: "2027-01-03", title: "도쿄", items: [] },
-    { date: "2027-01-04", title: "마지막 날", items: [ { text: "밤에 하네다로 미리 이동", place: "hnd" } ] },
+    { date: "2027-01-04", title: "마지막 날", route: ["base", "hnd"], legs: ["밤 이동 (수단 미정)"], items: [ { text: "밤에 하네다로 미리 이동", place: "hnd" } ] },
     { date: "2027-01-05", title: "귀국", items: [
       { time: "02:00", text: "하네다 T3 도착", place: "hnd" },
       { time: "05:00", text: "TW274 하네다 → 김해 (07:30 도착)" } ] }
