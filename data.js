@@ -43,6 +43,7 @@ window.TRIP = {
   // 장소 목록: course가 있으면 해당 코스 소속, gmaps는 구글맵 검색어
   places: [
     { id: "hnd", name: "하네다공항 T3", cat: "airport", lat: 35.5443, lng: 139.7680, note: "도착 01:00, 귀국 05:00 출발. 심야 이동 수단 확인 필요.", gmaps: "Haneda Airport Terminal 3" },
+    { id: "base", name: "동환이 집", cat: "stay", lat: 35.6293806, lng: 139.6924843, note: "도쿄 베이스캠프. 가쿠게이다이가쿠역(도큐 도요코선) 근처", gmaps: "https://maps.app.goo.gl/EbranLFpe2FsMvueA" },
 
     { id: "chureito", course: "A", name: "츄레이토 오층탑", cat: "sight", lat: 35.5011, lng: 138.8019, approx: true, note: "계단 약 400개. 해 뜰 무렵이 사진 명당.", gmaps: "Chureito Pagoda" },
     { id: "oishi", course: "A", name: "오이시 공원", cat: "sight", lat: 35.5183, lng: 138.7517, approx: true, note: "가와구치코 호수 건너 후지산 정면 뷰.", gmaps: "Oishi Park Fujikawaguchiko" },
@@ -71,7 +72,7 @@ window.TRIP = {
       { time: "19:20", text: "김해공항 도착" },
       { time: "22:20", text: "TW273 김해 → 하네다" } ] },
     { date: "2026-12-24", title: "도쿄 도착", items: [
-      { time: "01:00", text: "하네다 도착, 동환이 집으로 이동 (심야 수단 미정)", place: "hnd" } ] },
+      { time: "01:00", text: "하네다 도착, 동환이 집으로 이동 (심야 수단 미정)", place: "base" } ] },
     { date: "2026-12-25", title: "도쿄", items: [] },
     { date: "2026-12-26", title: "도쿄", items: [] },
     { date: "2026-12-27", title: "도쿄 · 렌트 준비", items: [
@@ -104,7 +105,7 @@ window.TRIP = {
   restaurants: [],
 
   stays: [
-    { name: "동환이 집", period: "12/24 – 12/27, 12/31 – 1/4", note: "도쿄 베이스캠프 (위치는 공유 페이지에 넣지 않음)" },
+    { name: "동환이 집", period: "12/24 – 12/27, 12/31 – 1/4", note: "도쿄 베이스캠프. 가쿠게이다이가쿠역(도큐 도요코선) 근처" },
     { name: "근교 게스트하우스", period: "12/28 – 12/30 (3박)", note: "코스 확정 후 예약. 근교 코스 탭의 🏠 마커 참고" }
   ],
 

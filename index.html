@@ -187,7 +187,7 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, att
 
 // 마커
 const placeById = {}, markers = {};
-const gmapsUrl = p => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.gmaps || p.name)}`;
+const gmapsUrl = p => /^https?:/.test(p.gmaps || "") ? p.gmaps : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.gmaps || p.name)}`;
 const dirUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 T.places.forEach(p => {
   placeById[p.id] = p;
@@ -308,7 +308,7 @@ function renderFood(el) {
 }
 function renderStay(el) {
   el.innerHTML = T.stays.map(s => `<div class="card"><b>${esc(s.name)}</b><div class="muted">${esc(s.period)}</div><div style="font-size:15px;margin-top:4px">${esc(s.note)}</div></div>`).join("")
-    + `<h3>근교 게스트하우스 후보</h3>${placeList(T.places.filter(p => p.cat === "stay"))}`;
+    + `<h3>근교 게스트하우스 후보</h3>${placeList(T.places.filter(p => p.cat === "stay" && p.course))}`;
   bindPlaces(el);
 }
 function renderCheck(el) {
